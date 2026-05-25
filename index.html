@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CISSP Study Deck</title>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <div class="mobile-overlay" id="mobileOverlay" hidden></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head mobile-only">
+        <div>
+          <p class="eyebrow">Study navigation</p>
+          <strong>Deck menu</strong>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn ghost" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <div>
+        <p class="eyebrow">Exam-weighted study</p>
+        <h1>CISSP Study Deck</h1>
+        <p class="subtle">Flashcards, scenario quizzes, and review modes aligned to the 2024 ISC2 CISSP outline.</p>
+      </div>
+
+      <div class="stats-card">
+        <div>
+          <span class="label">Cards reviewed</span>
+          <strong id="reviewedCount">0</strong>
+        </div>
+        <div>
+          <span class="label">Best quiz</span>
+          <strong id="quizBest">0%</strong>
+        </div>
+      </div>
+
+      <div class="stats-card compact">
+        <div>
+          <span class="label">Missed qs</span>
+          <strong id="missedCount">0</strong>
+        </div>
+        <div>
+          <span class="label">Due cards</span>
+          <strong id="dueCount">0</strong>
+        </div>
+      </div>
+
+      <div class="overview-card desktop-only-block">
+        <div><span class="label">Exam facts</span></div>
+        <ul>
+          <li>CAT exam: 125–150 questions</li>
+          <li>3 hours</li>
+          <li>Pass score: 700 / 1000</li>
+          <li>Heaviest domain: Security &amp; Risk Management (16%)</li>
+        </ul>
+      </div>
+
+      <section class="mobile-study-summary mobile-only">
+        <span class="label">Current focus</span>
+        <h3 id="mobileCurrentTitle">All Domains</h3>
+        <p id="mobileCurrentSubtitle" class="subtle">Use active recall: answer before flipping or selecting.</p>
+      </section>
+
+      <nav class="domain-list" id="domainList"></nav>
+
+      <div class="ad-card desktop-only-block hidden-ad-slot" data-ad-slot="desktop-sidebar">
+        <span class="label">Advertisement</span>
+        <p>Reserved desktop ad slot. Later this can hold AdSense or a sponsor block without gating study features.</p>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar" id="studyTopbar">
+        <div class="topbar-main">
+          <div class="mobile-top-actions mobile-only">
+            <button id="openSidebarBtn" class="icon-btn ghost" type="button" aria-label="Open study menu">☰</button>
+            <div class="mobile-title-wrap">
+              <p class="eyebrow">CISSP deck</p>
+              <h2 id="currentTitle">All Domains</h2>
+            </div>
+          </div>
+          <div class="desktop-title-block desktop-only-flex">
+            <h2 id="desktopCurrentTitle">All Domains</h2>
+            <p id="desktopCurrentSubtitle">Use active recall: answer before flipping or selecting.</p>
+          </div>
+          <p id="currentSubtitle" class="mobile-subtitle">Use active recall: answer before flipping or selecting.</p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Study mode">
+          <button class="active" data-mode="flashcards">Flashcards</button>
+          <button data-mode="quiz">Quiz</button>
+        </div>
+      </header>
+
+      <section class="banner-row">
+        <div class="tip-card">
+          <span class="label">Memory science</span>
+          <p>Best retention usually comes from <strong>active recall + spaced repetition + feedback</strong>. The deck now supports review ratings and missed-question loops.</p>
+        </div>
+        <div class="ad-card horizontal desktop-banner-ad hidden-ad-slot" data-ad-slot="desktop-banner">
+          <span class="label">Advertisement</span>
+          <p>Future monetization slot for desktop banner ads.</p>
+        </div>
+      </section>
+
+      <section id="flashcardsView" class="view active">
+        <div class="controls-block">
+          <div class="section-heading">
+            <div>
+              <span class="label">Flashcards</span>
+              <h3>Study controls</h3>
+            </div>
+          </div>
+          <div class="controls-row wrap scroll-row">
+            <button id="shuffleBtn">Shuffle deck</button>
+            <button id="markKnownBtn">Mark as known</button>
+            <button id="markReviewBtn" class="ghost">Needs review</button>
+            <button id="showDueBtn" class="ghost">Due cards only</button>
+            <button id="showAllCardsBtn" class="ghost">All cards</button>
+          </div>
+        </div>
+
+        <aside class="ad-card mobile-inline-ad mobile-only hidden-ad-slot" data-ad-slot="mobile-flashcards-inline" aria-label="Sponsored study support">
+          <div class="mobile-ad-copy">
+            <span class="label">Sponsored</span>
+            <strong>Study sponsor slot</strong>
+            <p>Compact in-flow placement between controls and active study content.</p>
+          </div>
+        </aside>
+
+        <div class="flashcard" id="flashcard">
+          <div class="flashcard-inner">
+            <div class="face front">
+              <span class="card-tag" id="cardDomainTag"></span>
+              <h3 id="cardTerm">Loading...</h3>
+              <p id="cardPrompt">Tap to reveal the explanation.</p>
+            </div>
+            <div class="face back">
+              <span class="card-tag">Explanation</span>
+              <p id="cardDefinition"></p>
+              <p id="cardWhy" class="why-line"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-nav">
+          <button id="prevCardBtn" class="ghost">Previous</button>
+          <span id="cardPosition">1 / 1</span>
+          <button id="nextCardBtn">Next</button>
+        </div>
+      </section>
+
+      <section id="quizView" class="view">
+        <div class="controls-block">
+          <div class="section-heading">
+            <div>
+              <span class="label">Quiz</span>
+              <h3>Question controls</h3>
+            </div>
+          </div>
+          <div class="controls-row wrap quiz-toolbar scroll-row">
+            <button data-quiz-filter="all" class="quiz-filter active">All questions</button>
+            <button data-quiz-filter="scenario" class="quiz-filter ghost">Scenario mode</button>
+            <button data-quiz-filter="missed" class="quiz-filter ghost">Missed review</button>
+            <button data-quiz-filter="weighted" class="quiz-filter ghost">Exam-weighted mix</button>
+          </div>
+        </div>
+
+        <aside class="ad-card mobile-inline-ad mobile-only hidden-ad-slot" data-ad-slot="mobile-quiz-inline" aria-label="Sponsored quiz support">
+          <div class="mobile-ad-copy">
+            <span class="label">Sponsored</span>
+            <strong>Quiz sponsor slot</strong>
+            <p>Single in-flow placement that stays visible without crowding the question flow.</p>
+          </div>
+        </aside>
+
+        <div class="quiz-card">
+          <div class="quiz-meta">
+            <span id="quizDomainTag" class="card-tag"></span>
+            <span id="quizProgress">Question 1</span>
+          </div>
+          <h3 id="quizQuestion">Loading question...</h3>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div class="quiz-footer column">
+            <p id="quizFeedback" class="subtle">Pick the best answer.</p>
+            <p id="quizExplanation" class="why-line"></p>
+            <button id="nextQuestionBtn">Next question</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="ad-card mobile-footer-ad mobile-only hidden-ad-slot" data-ad-slot="mobile-footer" aria-label="Persistent mobile sponsor slot">
+        <div class="mobile-ad-copy">
+          <span class="label">Advertisement</span>
+          <strong>Footer sponsor slot</strong>
+          <p>Compact bottom placement for a banner or AdSense unit after the active study content.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    window.addEventListener('error', (event) => {
+      const term = document.getElementById('cardTerm');
+      const prompt = document.getElementById('cardPrompt');
+      if (term) term.textContent = 'App error';
+      if (prompt) prompt.textContent = `${event.message || 'Unknown error'}${event.filename ? ` @ ${event.filename.split('/').pop()}` : ''}${event.lineno ? `:${event.lineno}` : ''}`;
+    });
+  </script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>
